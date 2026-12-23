@@ -25,7 +25,10 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         $response = Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
+            ->set('middlename', 'Иванович')
+            ->set('tel', '+7 900 123-45-67')
             ->set('email', 'test@example.com')
             ->call('updateProfileInformation');
 
@@ -33,19 +36,24 @@ class ProfileUpdateTest extends TestCase
 
         $user->refresh();
 
-        $this->assertEquals('Test User', $user->name);
+        $this->assertEquals('Иванов', $user->lastname);
+        $this->assertEquals('Иван', $user->firstname);
+        $this->assertEquals('Иванович', $user->middlename);
+        $this->assertEquals('+7 900 123-45-67', $user->tel);
         $this->assertEquals('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
     }
 
     public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['login' => 'testuser']);
 
         $this->actingAs($user);
 
         Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
+            ->set('tel', '+7 900 123-45-67')
             ->set('email', 'Test@Example.com')
             ->call('updateProfileInformation')
             ->assertHasNoErrors();
@@ -55,7 +63,7 @@ class ProfileUpdateTest extends TestCase
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
+            'login' => 'TestUser',
             'password' => 'password',
         ]);
 
@@ -69,7 +77,9 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
+            ->set('tel', '+7 900 123-45-67')
             ->set('email', 'Taken@Example.com')
             ->call('updateProfileInformation')
             ->assertHasErrors(['email']);
@@ -82,7 +92,9 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         $response = Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
+            ->set('tel', '+7 900 123-45-67')
             ->set('email', $user->email)
             ->call('updateProfileInformation');
 
